@@ -1,0 +1,6 @@
+# Raw geographic/timezone/radio-zone data tables (~9+ MB / ~2.3M+ tokens)
+# Still tracked in git and used at runtime; open directly by exact path when needed.
+renderer/geodata/*.dat
+
+# Build-time map outputs
+maps/output/
