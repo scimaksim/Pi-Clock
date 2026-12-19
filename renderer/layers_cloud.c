@@ -86,16 +86,16 @@ void pic_layer_render_cloud(cairo_t *cr, int width, int height,
         pixels = (unsigned int *)cairo_image_surface_get_data(grid_surf);
         stride = cairo_image_surface_get_stride(grid_surf) / 4;
 
-        /* Write the grid in raw lat/lon order: column 0 = lon -180°,
-         * column PIC_WIND_NX-1 = lon ~+179°. pic_paint_viewport
-         * applies the viewport centre/zoom transform when painting
-         * onto the cache surface below, so there is no need to
-         * pre-shift columns here. */
+        /* Surface column 0 must be lon -180° for pic_paint_viewport,
+         * but the GFS grid's column 0 is lon 0°E, so read each
+         * surface column from pic_grid_col_0e(). pic_paint_viewport
+         * then applies the viewport centre/zoom transform. */
         pthread_mutex_lock(&data->mutex);
 
         for (gy = 0; gy < PIC_WIND_NY; gy++) {
             for (gx = 0; gx < PIC_WIND_NX; gx++) {
-                double cover = data->cloud[gy][gx];
+                double cover =
+                    data->cloud[gy][pic_grid_col_0e(gx, PIC_WIND_NX)];
                 unsigned int ia, ic;
 
                 if (cover < 5.0) {

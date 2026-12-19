@@ -69,8 +69,20 @@ $(SPLASH): pi-clock-splash.c stb_image.h
 # Include auto-generated dependency files (if they exist)
 -include $(SOURCES:.c=.d)
 
+# Regression tests (no display needed). Links only the pieces under
+# test: the grid overlay layers, the shared viewport paint, and config.
+TEST_GRID = tests/test_grid_alignment
+TEST_GRID_OBJS = layers_cloud.o layers_precip.o layers_aurora.o \
+                 layers_base.o config.o layer.o fetch.o
+
+$(TEST_GRID): $(TEST_GRID).c $(TEST_GRID_OBJS)
+	$(CC) $(ALL_CFLAGS) $< $(TEST_GRID_OBJS) $(ALL_LDFLAGS) -o $@
+
+test: $(TEST_GRID)
+	./$(TEST_GRID)
+
 # Remove all build artifacts
 clean:
-	rm -f $(OBJECTS) $(SOURCES:.c=.d) $(TARGET) $(SPLASH)
+	rm -f $(OBJECTS) $(SOURCES:.c=.d) $(TARGET) $(SPLASH) $(TEST_GRID)
 
-.PHONY: all clean
+.PHONY: all clean test
