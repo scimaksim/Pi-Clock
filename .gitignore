@@ -32,3 +32,4 @@ temp/
 Dockerfile
 renderer/pi-clock
 renderer/pi-clock-splash
+renderer/tests/test_grid_alignment

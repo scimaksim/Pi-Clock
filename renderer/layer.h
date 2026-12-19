@@ -235,6 +235,25 @@ void pic_paint_viewport(cairo_t *cr, cairo_surface_t *src,
                         int width, int height);
 
 /*
+ * pic_grid_col_0e - Map a surface column to a data-grid column for
+ * global grids that start at 0° longitude.
+ *
+ * pic_paint_viewport expects surface column 0 to be 180°W, but the
+ * NOAA GFS grids (cloud, precipitation) and the NOAA OVATION aurora
+ * grid start at 0°E (column 0 = 0°, column nx-1 = 359°E). Copying
+ * those columns straight through draws everything 180° of longitude
+ * away from where it belongs, so when building the surface, read
+ * data column pic_grid_col_0e(gx, nx) for surface column gx.
+ *
+ * Example (nx = 360): surface column 101 is 79°W, which is data
+ * column 281.
+ */
+static inline int pic_grid_col_0e(int gx, int nx)
+{
+    return (gx + nx / 2) % nx;
+}
+
+/*
  * pic_viewport_pattern - Build a Cairo pattern that samples `src`
  * through the current viewport, with CAIRO_EXTEND_REPEAT + bilinear
  * filter already applied.

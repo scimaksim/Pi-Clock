@@ -150,14 +150,16 @@ void pic_layer_render_aurora(cairo_t *cr, int width, int height,
         pixels = (unsigned int *)cairo_image_surface_get_data(grid_surf);
         stride = cairo_image_surface_get_stride(grid_surf) / 4;
 
-        /* Raw lat/lon grid: column 0 = lon -180°, row 0 = lat +90°.
+        /* Surface: column 0 = lon -180°, row 0 = lat +90°. The OVATION
+         * grid starts at lon 0°E, so read columns via pic_grid_col_0e().
          * pic_paint_viewport applies the pan + zoom transform below. */
         pthread_mutex_lock(&data->mutex);
 
         for (gy = 0; gy < PIC_AURORA_NY; gy++) {
             for (gx = 0; gx < PIC_AURORA_NX; gx++) {
                 pixels[gy * stride + gx] =
-                    aurora_pixel(data->prob[gy][gx]);
+                    aurora_pixel(
+                        data->prob[gy][pic_grid_col_0e(gx, PIC_AURORA_NX)]);
             }
         }
 

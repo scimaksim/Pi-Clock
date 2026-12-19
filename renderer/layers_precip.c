@@ -142,7 +142,9 @@ void pic_layer_render_precip(cairo_t *cr, int width, int height,
          * Unlike the pre-zoom code we don't bake pic_config.center_lon
          * into a column shift here — pic_paint_viewport applies the
          * viewport (pan + zoom) when painting the grid onto the
-         * cache surface below. Column 0 = lon -180°, row 0 = lat +90°. */
+         * cache surface below. Surface column 0 = lon -180°, row 0 =
+         * lat +90°; the GFS grid starts at lon 0°E, so each surface
+         * column reads its data via pic_grid_col_0e(). */
         cairo_surface_t *grid_surf;
         unsigned int *pixels;
         int stride, gy, gx;
@@ -165,7 +167,8 @@ void pic_layer_render_precip(cairo_t *cr, int width, int height,
         for (gy = 0; gy < PIC_WIND_NY; gy++) {
             for (gx = 0; gx < PIC_WIND_NX; gx++) {
                 pixels[gy * stride + gx] =
-                    radar_pixel(data->precip[gy][gx]);
+                    radar_pixel(
+                        data->precip[gy][pic_grid_col_0e(gx, PIC_WIND_NX)]);
             }
         }
 
